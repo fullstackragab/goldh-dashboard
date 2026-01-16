@@ -17,4 +17,4 @@ This is a static, responsive dashboard mockup created as part of a design/archit
 
 ## Live Demo
 
-https://
+https://goldh-dashboard.onrender.com/
