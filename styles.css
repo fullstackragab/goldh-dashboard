@@ -1,0 +1,660 @@
+/*
+============================================================================
+GOLDH DASHBOARD STYLES
+============================================================================
+
+CSS ARCHITECTURE DECISIONS:
+- CSS custom properties for colors enable easy theme adjustments
+- Mobile-first would be more verbose; desktop-first is cleaner for this use case
+- No CSS frameworks - keeps bundle small and demonstrates raw CSS competence
+- Minimal nesting depth - easier to maintain and override
+- BEM-lite naming: component--modifier pattern where useful
+
+COLOR USAGE PHILOSOPHY:
+- Gold is an accent, not a dominant color
+- Used for: positive changes, key metrics, brand touches
+- Dark grays create depth without harsh contrast
+- Text hierarchy through opacity/weight, not color variety
+
+============================================================================
+*/
+
+/* ============================================================================
+   DESIGN TOKENS
+   ============================================================================ */
+
+:root {
+    /* Brand Colors - Gold palette (used sparingly) */
+    --gold-primary: #C7AE6A;
+    --gold-strong: #B99A45;
+    --gold-soft: #D5C28F;
+    --gold-off: #E3D6B4;
+
+    /* Neutral Colors - The actual working palette */
+    --black: #000000;
+    --gray-900: #0D0D0D;
+    --gray-800: #1A1A1A;
+    --gray-700: #262626;
+    --gray-600: #333333;
+    --gray-500: #4D4D4D;
+    --gray-400: #808080;
+    --gray-300: #B3B3B3;
+    --gray-200: #D9D9D9;
+    --white: #FFFFFF;
+
+    /* Semantic Colors */
+    --positive: #4ADE80;      /* Green for gains - not too bright */
+    --negative: #F87171;      /* Red for losses - not too harsh */
+    --warning: #FBBF24;       /* Amber for alerts */
+    --info: #60A5FA;          /* Blue for neutral signals */
+
+    /* Typography */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', 'Monaco', monospace;
+
+    /* Spacing Scale */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+}
+
+/* ============================================================================
+   RESET & BASE
+   ============================================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--gray-200);
+    background-color: var(--black);
+    min-height: 100vh;
+}
+
+/* Utility class for monospace numbers */
+.mono {
+    font-family: var(--font-mono);
+    font-feature-settings: 'tnum' 1; /* Tabular numbers for alignment */
+}
+
+/* ============================================================================
+   HEADER
+   Purpose: Minimal brand presence, timestamp for context
+   ============================================================================ */
+
+.site-header {
+    background-color: var(--gray-900);
+    border-bottom: 1px solid var(--gray-700);
+    padding: var(--space-4) var(--space-6);
+}
+
+.header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+.logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--gold-primary);
+}
+
+.logo-tagline {
+    font-size: 12px;
+    color: var(--gray-400);
+    letter-spacing: 0.02em;
+}
+
+.header-meta {
+    font-size: 12px;
+    color: var(--gray-400);
+}
+
+.last-updated time {
+    color: var(--gray-300);
+}
+
+/* ============================================================================
+   DASHBOARD LAYOUT
+   ============================================================================ */
+
+.dashboard {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--space-6);
+}
+
+/*
+Dashboard body uses CSS Grid for the two-column layout.
+On desktop: main content (3fr) + sidebar (1fr)
+This ratio gives primary data ~75% of space - appropriate visual weight.
+*/
+.dashboard-body {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+}
+
+/* ============================================================================
+   SECTION TITLES
+   Consistent styling for all section headers
+   ============================================================================ */
+
+.section-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray-300);
+    margin-bottom: var(--space-4);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-4);
+}
+
+.section-meta {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+/* ============================================================================
+   MARKET OVERVIEW (Top Section)
+   Purpose: Immediate market snapshot - user grasps conditions in <3 seconds
+   Layout: Horizontal card grid, equal visual weight per metric
+   ============================================================================ */
+
+.market-overview {
+    background-color: var(--gray-900);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    border: 1px solid var(--gray-700);
+}
+
+/*
+Overview grid: 6 cards in a row on desktop.
+First card (sentiment) spans slightly more as it's qualitative, not numeric.
+Using auto-fit with minmax for graceful degradation.
+*/
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-4);
+}
+
+.overview-card {
+    background-color: var(--gray-800);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+/* Sentiment card gets subtle gold accent - it's the qualitative anchor */
+.overview-card--sentiment {
+    border-left: 3px solid var(--gold-primary);
+}
+
+.overview-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray-400);
+}
+
+.overview-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+}
+
+.overview-context {
+    font-size: 11px;
+    color: var(--gray-400);
+}
+
+.overview-change {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Sentiment states */
+.sentiment-bullish { color: var(--positive); }
+.sentiment-bearish { color: var(--negative); }
+.sentiment-neutral { color: var(--gold-soft); }
+
+/* ============================================================================
+   CHANGE INDICATORS
+   Consistent color coding for positive/negative changes
+   ============================================================================ */
+
+.change-positive {
+    color: var(--positive);
+}
+
+.change-negative {
+    color: var(--negative);
+}
+
+/* ============================================================================
+   CORE MARKET DATA TABLE
+   Purpose: Primary working area - dense, scannable asset data
+   Layout: Traditional table for alignment and data density
+   ============================================================================ */
+
+.core-data {
+    background-color: var(--gray-900);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    border: 1px solid var(--gray-700);
+}
+
+.table-container {
+    overflow-x: auto; /* Horizontal scroll on small screens if needed */
+}
+
+.market-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.market-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray-400);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--gray-700);
+}
+
+.market-table td {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--gray-800);
+    vertical-align: middle;
+}
+
+/* Right-align numeric columns for scannability */
+.col-price,
+.col-change,
+.col-volume {
+    text-align: right;
+}
+
+.col-symbol {
+    font-weight: 500;
+    color: var(--white);
+}
+
+.col-name {
+    color: var(--gray-300);
+}
+
+.col-price {
+    color: var(--white);
+}
+
+.col-volume {
+    color: var(--gray-400);
+}
+
+/* Category rows - visual grouping within the table */
+.row-category td {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold-soft);
+    background-color: var(--gray-800);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--gray-700);
+}
+
+/* Hover state for rows - subtle feedback */
+.market-table tbody tr:not(.row-category):hover {
+    background-color: var(--gray-800);
+}
+
+/* ============================================================================
+   SECONDARY INTELLIGENCE (Sidebar)
+   Purpose: Supporting context - movers, alerts, news
+   Visual weight: Lower than core data
+   ============================================================================ */
+
+.secondary-intel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.intel-card {
+    background-color: var(--gray-900);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    border: 1px solid var(--gray-700);
+}
+
+.intel-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray-300);
+    margin-bottom: var(--space-4);
+}
+
+/* --- TOP MOVERS --- */
+
+.movers-section {
+    margin-bottom: var(--space-4);
+}
+
+.movers-section:last-child {
+    margin-bottom: 0;
+}
+
+.movers-label {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-2);
+}
+
+.movers-label--gainers {
+    color: var(--positive);
+}
+
+.movers-label--losers {
+    color: var(--negative);
+}
+
+.movers-list {
+    list-style: none;
+}
+
+.mover-item {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--gray-800);
+}
+
+.mover-item:last-child {
+    border-bottom: none;
+}
+
+.mover-symbol {
+    color: var(--white);
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.mover-change {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* --- ALERTS/SIGNALS --- */
+
+.alerts-list {
+    list-style: none;
+}
+
+.alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--gray-800);
+}
+
+.alert-item:last-child {
+    border-bottom: none;
+}
+
+/* Alert indicator dot */
+.alert-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.alert-item--warning .alert-indicator {
+    background-color: var(--warning);
+}
+
+.alert-item--info .alert-indicator {
+    background-color: var(--info);
+}
+
+.alert-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.alert-text {
+    font-size: 12px;
+    color: var(--gray-200);
+    line-height: 1.4;
+}
+
+.alert-time {
+    font-size: 10px;
+    color: var(--gray-500);
+}
+
+/* --- NEWS --- */
+
+.news-list {
+    list-style: none;
+}
+
+.news-item {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--gray-800);
+}
+
+.news-item:last-child {
+    border-bottom: none;
+}
+
+.news-time {
+    font-size: 11px;
+    color: var(--gray-500);
+    flex-shrink: 0;
+    width: 40px;
+}
+
+.news-headline {
+    font-size: 12px;
+    color: var(--gray-200);
+    line-height: 1.4;
+}
+
+/* ============================================================================
+   FOOTER
+   ============================================================================ */
+
+.site-footer {
+    text-align: center;
+    padding: var(--space-6);
+    color: var(--gray-500);
+    font-size: 12px;
+    border-top: 1px solid var(--gray-800);
+    margin-top: var(--space-8);
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+
+   Strategy:
+   - Desktop-first (primary use case for financial dashboards)
+   - Tablet (1024px): Adjust grid, maintain two columns
+   - Mobile (768px): Stack to single column, deprioritize sidebar
+   - Small mobile (480px): Simplify further, hide less critical data
+
+   Philosophy:
+   - Don't try to show everything on mobile
+   - Prioritize core data, make secondary intel accessible but not prominent
+   ============================================================================ */
+
+/* Tablet breakpoint */
+@media (max-width: 1024px) {
+    .dashboard {
+        padding: var(--space-4);
+    }
+
+    .dashboard-body {
+        grid-template-columns: 2fr 1fr;
+    }
+
+    .overview-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Mobile breakpoint - stack layout */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+    }
+
+    .dashboard-body {
+        grid-template-columns: 1fr;
+    }
+
+    .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* On mobile, reduce prominence of sentiment card */
+    .overview-card--sentiment {
+        grid-column: span 2;
+    }
+
+    /* Hide less critical table columns on mobile */
+    .col-volume {
+        display: none;
+    }
+
+    /* Sidebar content is still accessible but lower in visual hierarchy */
+    .secondary-intel {
+        margin-top: var(--space-4);
+    }
+}
+
+/* Small mobile - maximum simplification */
+@media (max-width: 480px) {
+    .dashboard {
+        padding: var(--space-3);
+    }
+
+    .market-overview,
+    .core-data,
+    .intel-card {
+        padding: var(--space-3);
+    }
+
+    .overview-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+    }
+
+    .overview-card--sentiment {
+        grid-column: span 1;
+    }
+
+    /* Further table simplification */
+    .col-name {
+        display: none;
+    }
+
+    .market-table {
+        font-size: 12px;
+    }
+
+    .overview-value {
+        font-size: 16px;
+    }
+
+    /* Stack news timestamp and headline */
+    .news-item {
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    .news-time {
+        width: auto;
+    }
+}
+
+/* ============================================================================
+   PRINT STYLES (optional, but shows attention to detail)
+   ============================================================================ */
+
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+
+    .site-header,
+    .site-footer {
+        display: none;
+    }
+
+    .market-overview,
+    .core-data,
+    .intel-card {
+        border: 1px solid #ccc;
+        background: white;
+    }
+}

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOLDH Dashboard</title>
+
+    <!-- Typography: Inter for UI, JetBrains Mono for data -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!--
+    ============================================================================
+    GOLDH DASHBOARD - Layout Decision Notes
+    ============================================================================
+
+    INFORMATION HIERARCHY (top to bottom, left to right):
+    1. Market Overview (top) - Immediate snapshot, answers "what's happening now?"
+    2. Core Market Data (center) - Primary focus, the main working area
+    3. Secondary Intelligence (right/bottom) - Supporting context, less urgent
+
+    DESIGN DECISIONS:
+    - Dark theme reduces eye strain for extended monitoring sessions
+    - Gold accents are minimal - used only for key actions and positive signals
+    - Monospace numbers ensure column alignment and quick scanning
+    - Card-based sections create clear boundaries without heavy borders
+    - Whitespace is intentional - density without chaos
+
+    INTENTIONALLY EXCLUDED:
+    - Charts: Adds complexity, requires libraries, not core to hierarchy demo
+    - Animations: Distracting, implies live data which this isn't
+    - Interactive filters: Scope creep, not needed for static demo
+    - Feature gating UI: Not part of brief
+    - Sparklines: Would require canvas/SVG complexity
+    ============================================================================
+    -->
+
+    <header class="site-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-text">GOLDH</span>
+                <span class="logo-tagline">Multi-Asset Intelligence</span>
+            </div>
+            <div class="header-meta">
+                <span class="last-updated">Last updated: <time class="mono">14:32:05 UTC</time></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <!--
+        SECTION 1: MARKET OVERVIEW
+        Purpose: Immediate market snapshot - user should grasp overall conditions in <3 seconds
+        Placement: Top, full-width, most prominent position
+        -->
+        <section class="market-overview" aria-labelledby="overview-heading">
+            <h2 id="overview-heading" class="section-title">Market Overview</h2>
+
+            <div class="overview-grid">
+                <!-- Primary sentiment indicator -->
+                <div class="overview-card overview-card--sentiment">
+                    <span class="overview-label">Market Sentiment</span>
+                    <span class="overview-value sentiment-neutral">Cautious</span>
+                    <span class="overview-context">Risk-off positioning dominant</span>
+                </div>
+
+                <!-- Key index metrics - the numbers people check first -->
+                <div class="overview-card">
+                    <span class="overview-label">S&P 500</span>
+                    <span class="overview-value mono">5,234.18</span>
+                    <span class="overview-change change-negative mono">−0.43%</span>
+                </div>
+
+                <div class="overview-card">
+                    <span class="overview-label">NASDAQ</span>
+                    <span class="overview-value mono">16,428.82</span>
+                    <span class="overview-change change-negative mono">−0.67%</span>
+                </div>
+
+                <div class="overview-card">
+                    <span class="overview-label">10Y Treasury</span>
+                    <span class="overview-value mono">4.52%</span>
+                    <span class="overview-change change-positive mono">+3bp</span>
+                </div>
+
+                <div class="overview-card">
+                    <span class="overview-label">VIX</span>
+                    <span class="overview-value mono">18.42</span>
+                    <span class="overview-change change-positive mono">+8.2%</span>
+                </div>
+
+                <div class="overview-card">
+                    <span class="overview-label">DXY (Dollar)</span>
+                    <span class="overview-value mono">104.28</span>
+                    <span class="overview-change change-positive mono">+0.31%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main content area: two-column on desktop, stacked on mobile -->
+        <div class="dashboard-body">
+            <!--
+            SECTION 2: CORE MARKET DATA
+            Purpose: The primary working area - detailed asset data
+            Placement: Left/main column, largest visual weight
+            Layout: Table format for scannability and data density
+            -->
+            <section class="core-data" aria-labelledby="core-heading">
+                <div class="section-header">
+                    <h2 id="core-heading" class="section-title">Core Markets</h2>
+                    <span class="section-meta">47 assets tracked</span>
+                </div>
+
+                <div class="table-container">
+                    <table class="market-table">
+                        <thead>
+                            <tr>
+                                <th class="col-symbol">Symbol</th>
+                                <th class="col-name">Name</th>
+                                <th class="col-price">Price</th>
+                                <th class="col-change">Change</th>
+                                <th class="col-volume">Volume</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Equities -->
+                            <tr class="row-category">
+                                <td colspan="5">Equities</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">AAPL</td>
+                                <td class="col-name">Apple Inc.</td>
+                                <td class="col-price mono">182.63</td>
+                                <td class="col-change mono change-negative">−1.24%</td>
+                                <td class="col-volume mono">52.3M</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">MSFT</td>
+                                <td class="col-name">Microsoft Corp.</td>
+                                <td class="col-price mono">378.91</td>
+                                <td class="col-change mono change-negative">−0.89%</td>
+                                <td class="col-volume mono">18.7M</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">NVDA</td>
+                                <td class="col-name">NVIDIA Corp.</td>
+                                <td class="col-price mono">721.28</td>
+                                <td class="col-change mono change-positive">+2.34%</td>
+                                <td class="col-volume mono">41.2M</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">GOOGL</td>
+                                <td class="col-name">Alphabet Inc.</td>
+                                <td class="col-price mono">141.16</td>
+                                <td class="col-change mono change-negative">−0.52%</td>
+                                <td class="col-volume mono">22.1M</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">AMZN</td>
+                                <td class="col-name">Amazon.com</td>
+                                <td class="col-price mono">178.42</td>
+                                <td class="col-change mono change-positive">+0.18%</td>
+                                <td class="col-volume mono">31.8M</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">META</td>
+                                <td class="col-name">Meta Platforms</td>
+                                <td class="col-price mono">484.72</td>
+                                <td class="col-change mono change-negative">−1.67%</td>
+                                <td class="col-volume mono">14.3M</td>
+                            </tr>
+
+                            <!-- Commodities -->
+                            <tr class="row-category">
+                                <td colspan="5">Commodities</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">GC=F</td>
+                                <td class="col-name">Gold Futures</td>
+                                <td class="col-price mono">2,024.30</td>
+                                <td class="col-change mono change-positive">+0.82%</td>
+                                <td class="col-volume mono">184K</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">SI=F</td>
+                                <td class="col-name">Silver Futures</td>
+                                <td class="col-price mono">22.84</td>
+                                <td class="col-change mono change-positive">+1.13%</td>
+                                <td class="col-volume mono">67K</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">CL=F</td>
+                                <td class="col-name">Crude Oil WTI</td>
+                                <td class="col-price mono">78.42</td>
+                                <td class="col-change mono change-negative">−0.94%</td>
+                                <td class="col-volume mono">312K</td>
+                            </tr>
+
+                            <!-- Crypto -->
+                            <tr class="row-category">
+                                <td colspan="5">Crypto</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">BTC</td>
+                                <td class="col-name">Bitcoin</td>
+                                <td class="col-price mono">43,284.00</td>
+                                <td class="col-change mono change-positive">+1.82%</td>
+                                <td class="col-volume mono">$28.4B</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">ETH</td>
+                                <td class="col-name">Ethereum</td>
+                                <td class="col-price mono">2,284.16</td>
+                                <td class="col-change mono change-positive">+2.41%</td>
+                                <td class="col-volume mono">$14.2B</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">SOL</td>
+                                <td class="col-name">Solana</td>
+                                <td class="col-price mono">98.42</td>
+                                <td class="col-change mono change-positive">+4.28%</td>
+                                <td class="col-volume mono">$2.1B</td>
+                            </tr>
+
+                            <!-- Forex -->
+                            <tr class="row-category">
+                                <td colspan="5">Forex</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">EUR/USD</td>
+                                <td class="col-name">Euro / US Dollar</td>
+                                <td class="col-price mono">1.0842</td>
+                                <td class="col-change mono change-negative">−0.23%</td>
+                                <td class="col-volume mono">—</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">GBP/USD</td>
+                                <td class="col-name">British Pound / USD</td>
+                                <td class="col-price mono">1.2634</td>
+                                <td class="col-change mono change-negative">−0.18%</td>
+                                <td class="col-volume mono">—</td>
+                            </tr>
+                            <tr>
+                                <td class="col-symbol mono">USD/JPY</td>
+                                <td class="col-name">US Dollar / Yen</td>
+                                <td class="col-price mono">148.92</td>
+                                <td class="col-change mono change-positive">+0.41%</td>
+                                <td class="col-volume mono">—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!--
+            SECTION 3: SECONDARY INTELLIGENCE
+            Purpose: Supporting context - news, movers, alerts
+            Placement: Right sidebar on desktop, below main on mobile
+            Visual weight: Lower than core data - smaller, muted
+            -->
+            <aside class="secondary-intel">
+                <!-- Top Movers: Quick signal on momentum -->
+                <section class="intel-card" aria-labelledby="movers-heading">
+                    <h3 id="movers-heading" class="intel-title">Top Movers</h3>
+
+                    <div class="movers-section">
+                        <h4 class="movers-label movers-label--gainers">Gainers</h4>
+                        <ul class="movers-list">
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">SOL</span>
+                                <span class="mover-change mono change-positive">+4.28%</span>
+                            </li>
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">ETH</span>
+                                <span class="mover-change mono change-positive">+2.41%</span>
+                            </li>
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">NVDA</span>
+                                <span class="mover-change mono change-positive">+2.34%</span>
+                            </li>
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">BTC</span>
+                                <span class="mover-change mono change-positive">+1.82%</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="movers-section">
+                        <h4 class="movers-label movers-label--losers">Losers</h4>
+                        <ul class="movers-list">
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">META</span>
+                                <span class="mover-change mono change-negative">−1.67%</span>
+                            </li>
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">AAPL</span>
+                                <span class="mover-change mono change-negative">−1.24%</span>
+                            </li>
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">CL=F</span>
+                                <span class="mover-change mono change-negative">−0.94%</span>
+                            </li>
+                            <li class="mover-item">
+                                <span class="mover-symbol mono">MSFT</span>
+                                <span class="mover-change mono change-negative">−0.89%</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Alerts: Static signals requiring attention -->
+                <section class="intel-card" aria-labelledby="alerts-heading">
+                    <h3 id="alerts-heading" class="intel-title">Signals</h3>
+                    <ul class="alerts-list">
+                        <li class="alert-item alert-item--warning">
+                            <span class="alert-indicator"></span>
+                            <div class="alert-content">
+                                <span class="alert-text">VIX above 18 — elevated volatility</span>
+                                <span class="alert-time mono">2h ago</span>
+                            </div>
+                        </li>
+                        <li class="alert-item alert-item--info">
+                            <span class="alert-indicator"></span>
+                            <div class="alert-content">
+                                <span class="alert-text">Gold testing $2,025 resistance</span>
+                                <span class="alert-time mono">4h ago</span>
+                            </div>
+                        </li>
+                        <li class="alert-item alert-item--info">
+                            <span class="alert-indicator"></span>
+                            <div class="alert-content">
+                                <span class="alert-text">DXY strength pressuring EUR/USD</span>
+                                <span class="alert-time mono">6h ago</span>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- News: Latest headlines with timestamps -->
+                <section class="intel-card" aria-labelledby="news-heading">
+                    <h3 id="news-heading" class="intel-title">Market News</h3>
+                    <ul class="news-list">
+                        <li class="news-item">
+                            <span class="news-time mono">14:28</span>
+                            <span class="news-headline">Fed minutes show officials divided on rate path timing</span>
+                        </li>
+                        <li class="news-item">
+                            <span class="news-time mono">13:45</span>
+                            <span class="news-headline">NVIDIA beats estimates, guides higher on AI demand</span>
+                        </li>
+                        <li class="news-item">
+                            <span class="news-time mono">12:12</span>
+                            <span class="news-headline">Treasury yields rise as inflation concerns persist</span>
+                        </li>
+                        <li class="news-item">
+                            <span class="news-time mono">11:30</span>
+                            <span class="news-headline">Bitcoin ETF inflows hit weekly record at $1.2B</span>
+                        </li>
+                        <li class="news-item">
+                            <span class="news-time mono">10:15</span>
+                            <span class="news-headline">European markets close lower on rate uncertainty</span>
+                        </li>
+                        <li class="news-item">
+                            <span class="news-time mono">09:42</span>
+                            <span class="news-headline">Oil drops as US inventories rise unexpectedly</span>
+                        </li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-text">GOLDH Dashboard — Static Demo</p>
+    </footer>
+</body>
+</html>
